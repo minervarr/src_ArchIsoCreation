@@ -1,0 +1,132 @@
+# Minerva media live system.
+#
+# One ISO, one boot entry per machine. The entry sets minerva.machine= and the
+# live session picks /etc/minerva/sway/<machine>.conf. All GPU drivers for both
+# machines are present; the kernel loads the right one automatically.
+
+name = "videos"
+description = "Sway + Firefox + fcitx5 + mpv live system for unencrypted media"
+iso_name = "minerva-live"
+iso_label = "MINERVA_LIVE"
+iso_publisher = "minervarr"
+iso_application = "Minerva media live system"
+iso_version = "auto"
+
+live_user = "live"
+hostname = "minerva"
+locale = "en_US.UTF-8"
+timezone = "UTC"
+cow_spacesize = "4G"
+# systemd-boot: 0 means "boot the default immediately" (no menu). 30 gives
+# enough time to choose Lenovo or Acer; any key press stops the countdown.
+boot_timeout = 30
+
+source = "~/code/vacamu/14ARP10"
+badged_binary = "../ownAurRepos/badged-bin/badged-x86_64-unknown-linux-gnu"
+
+machines = ["lenovo", "acer"]
+
+packages = [
+    # Base system and kernel
+    "base",
+    "linux",
+    "linux-firmware",
+    "amd-ucode",
+    "intel-ucode",
+    "mkinitcpio",
+    "mkinitcpio-archiso",
+    "sudo",
+    "dbus",
+    "dbus-broker",
+    "nano",
+    "less",
+    "curl",
+    "usbutils",
+
+    # Session
+    "sway",
+    "waybar",
+    "foot",
+    "wmenu",
+    "pcmanfm",
+    "swayosd",
+    "qt5-wayland",
+    "qt6-wayland",
+    "grim",
+    "slurp",
+    "wl-clipboard",
+    "playerctl",
+    "brightnessctl",
+    "polkit",
+    "gtk4",
+
+    # Desktop integration / portals
+    "xdg-desktop-portal",
+    "xdg-desktop-portal-wlr",
+    "xdg-desktop-portal-gtk",
+    "xdg-utils",
+    "xdg-user-dirs",
+    "shared-mime-info",
+    "desktop-file-utils",
+    "hicolor-icon-theme",
+
+    # Browser
+    "firefox",
+
+    # Input method
+    "fcitx5-im",
+    "fcitx5-chinese-addons",
+    "fcitx5-pinyin-zhwiki",
+    "fcitx5-lua",
+
+    # Media
+    "mpv",
+    "yt-dlp",
+    "libva",
+    "libva-utils",
+    "vulkan-icd-loader",
+    "vulkan-tools",
+    "vulkan-swrast",
+    "mesa",
+
+    # Audio
+    "pipewire",
+    "pipewire-audio",
+    "pipewire-pulse",
+    "pipewire-jack",
+    "wireplumber",
+    "alsa-ucm-conf",
+    "alsa-utils",
+    "sof-firmware",
+    "pavucontrol",
+
+    # Network
+    "networkmanager",
+    "iwd",
+    "wireless-regdb",
+
+    # Bluetooth audio and the waybar module
+    "bluez",
+    "bluez-utils",
+    "blueman",
+
+    # Removable media
+    "udisks2",
+    "gvfs",
+    "exfatprogs",
+    "ntfs-3g",
+
+    # Power / battery / bar
+    "upower",
+    "power-profiles-daemon",
+
+    # Fonts
+    "terminus-font",
+    "noto-fonts",
+    "ttf-arphic-uming",
+    "wqy-microhei",
+    "ttf-jigmo",
+    "otf-ipafont",
+    "ttf-vlgothic",
+    "ttf-baekmuk",
+]

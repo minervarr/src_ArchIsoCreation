@@ -1,0 +1,66 @@
+#!/bin/bash
+# Print the live session's diagnostics. No root required.
+set -u
+
+get_param() {
+    awk -v key="$1" '{
+        for (i = 1; i <= NF; i++) {
+            if (index($i, key "=") == 1) {
+                sub("^" key "=", "", $i)
+                print $i
+                exit
+            }
+        }
+    }' /proc/cmdline
+}
+
+machine=$(cat "$HOME/.local/state/minerva/machine" 2>/dev/null || true)
+if [[ -z ${machine:-} ]]; then
+    machine=$(get_param minerva.machine)
+fi
+if [[ -z ${machine:-} ]]; then
+    case "$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)" in
+        *AN515-57*) machine=acer ;;
+        *14ARP10*)  machine=lenovo ;;
+        *)          machine=default ;;
+    esac
+fi
+
+conf="/etc/minerva/sway/${machine}.conf"
+if [[ ! -r $conf ]]; then
+    conf=/etc/minerva/sway/default.conf
+fi
+
+echo "== Minerva selftest =="
+echo "machine:  ${machine}"
+echo "kernel:   $(uname -r)"
+echo "renderer: ${WLR_RENDERER:-unset}"
+echo "cmdline:  $(cat /proc/cmdline)"
+echo
+
+echo "== sway config =="
+if [[ -r $conf ]]; then
+    sway --validate -c "$conf" 2>&1 || true
+else
+    echo "missing: $conf"
+fi
+echo
+
+echo "== Vulkan =="
+vulkaninfo --summary 2>&1 | sed -n '1,45p' || true
+echo
+
+echo "== VA-API =="
+vainfo 2>&1 | sed -n '1,25p' || true
+echo
+
+echo "== mpv =="
+mpv --version 2>&1 | sed -n '1,6p' || true
+echo
+
+echo "== PipeWire =="
+wpctl status 2>&1 | sed -n '1,35p' || true
+echo
+
+echo "== Network =="
+nmcli device status 2>&1 | sed -n '1,20p' || true

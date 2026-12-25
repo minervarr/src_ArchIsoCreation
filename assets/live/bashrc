@@ -1,0 +1,9 @@
+#
+# ~/.bashrc — Minerva live session
+#
+
+export EDITOR=nano
+export PAGER=less
+alias ls='ls --color=auto --all'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '

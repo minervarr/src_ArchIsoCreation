@@ -1,0 +1,37 @@
+#!/bin/bash
+# Build-time-only user creation, invoked by a pacman hook while the ISO is
+# being assembled. The hook is removed from the live image afterwards.
+set -e
+
+if id -u @@LIVE_USER@@ >/dev/null 2>&1; then
+    exit 0
+fi
+
+extra_groups="wheel,video,input,audio,tty"
+if getent group render >/dev/null 2>&1; then
+    extra_groups="${extra_groups},render"
+fi
+
+# Empty password: the live account is autologin-only and has passwordless
+# sudo. A locked password ('*') can make agetty --autologin refuse the login.
+useradd -m -u 1000 -G "$extra_groups" -s /bin/bash -p '' @@LIVE_USER@@
+
+# useradd copies /etc/skel; keep the helper scripts executable.
+for f in \
+    "/home/@@LIVE_USER@@/.config/fcitx5/start.bash" \
+    "/home/@@LIVE_USER@@/.config/fcitx5/switch.bash" \
+    "/home/@@LIVE_USER@@/.config/waybar/clock-iso" \
+    "/home/@@LIVE_USER@@/.config/waybar/power-profiles.sh"; do
+    [[ -e $f ]] && chmod 0755 "$f" || true
+done
+
+chown -R @@LIVE_USER@@:@@LIVE_USER@@ "/home/@@LIVE_USER@@"
+
+# pacman saves the stock skel/shadow files as .pacnew because our AIrootfs
+# versions differ. They are not used by the live session.
+rm -f \
+    "/home/@@LIVE_USER@@/.bash_profile.pacnew" \
+    "/home/@@LIVE_USER@@/.bashrc.pacnew" \
+    "/etc/skel/.bash_profile.pacnew" \
+    "/etc/skel/.bashrc.pacnew" \
+    "/etc/shadow.pacnew"

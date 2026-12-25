@@ -1,0 +1,14 @@
+name = "lenovo"
+title = "1. Lenovo IdeaPad 14ARP10 (AMD)"
+dmi = ["*14ARP10*"]
+sway = "sway/generated/lenovo.conf"
+boot_order = 10
+
+# linux-firmware is already the meta package; these are listed explicitly so
+# the machine profile documents the hardware. They are deduplicated at render.
+packages = [
+    "vulkan-radeon",
+    "linux-firmware-amdgpu",
+]
+
+kernel_params = ["minerva.machine=lenovo"]

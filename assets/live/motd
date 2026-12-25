@@ -1,0 +1,17 @@
+Minerva Live - media session
+
+Boot entry chooses the machine layout.  Inside the session:
+
+  Mod4+Return       foot terminal
+  Mod4+d            wmenu launcher
+  Mod4+Shift+p      Firefox profile manager
+  Mod4+i            next fcitx5 input method (US/ES/Pinyin/DE/BR)
+  Mod4+Shift+i      previous input method
+  Mod4+Shift+q      close focused window
+  Print             screenshot with grim
+
+  minerva-selftest  diagnostics (Vulkan, VA-API, mpv, PipeWire, network)
+
+Files: use pcmanfm, or `udisksctl mount -b /dev/sdXN`.
+Network: `nmtui`, or `nmcli device wifi list`.
+Audio: `pavucontrol`.

@@ -1,0 +1,60 @@
+# Minerva Live - media session
+
+This image boots straight into a Sway session as the unprivileged user
+`@@LIVE_USER@@` (passwordless sudo). It is a live system: changes live in RAM
+and disappear on reboot.
+
+## Machine layout
+
+The systemd-boot menu has one entry per machine. The entry passes
+`minerva.machine=lenovo` or `minerva.machine=acer`; `minerva-session` then uses
+`/etc/minerva/sway/<machine>.conf`. The driver stack is the same image for both
+machines:
+
+- Lenovo 14ARP10: amdgpu / RADV
+- Acer AN515-57: Intel i915 + nouveau/NVK (DP-2 is on the NVIDIA GPU)
+
+The machine entry only selects the output layout and any machine-specific
+kernel parameters. It does not swap kernel modules.
+
+## Playing media
+
+`mpv` is configured with:
+
+    vo=gpu-next
+    gpu-api=vulkan
+    gpu-context=wayland
+    hwdec=auto-safe
+
+Open a file from `pcmanfm`, or run `mpv /run/media/@@LIVE_USER@@/.../file.mkv`.
+`yt-dlp` is installed, so `mpv <url>` works for supported sites.
+
+## Firefox
+
+Firefox is set to Wayland (`MOZ_ENABLE_WAYLAND=1`) and has VA-API enabled in
+`user.js`. The 14ARP10 `userChrome.css` theme is installed in the default
+profile.
+
+## fcitx5
+
+The 14ARP10 group is installed: US -> ES -> Pinyin -> DE -> BR. `Mod4+i` and
+`Mod4+Shift+i` cycle it. fcitx5 starts with Sway and is forced to English.
+
+## Network, audio, Bluetooth
+
+- Network: `nmtui` or `nmcli` (NetworkManager with the iwd backend).
+- Audio: PipeWire + WirePlumber; `pavucontrol` for routing.
+- Bluetooth: enable the radio from the waybar `bt` button, then use
+  `blueman-manager` for pairing (Bluetooth audio codecs are in pipewire-audio).
+
+## Diagnostics
+
+Run `minerva-selftest` in a terminal. It prints the selected machine, Vulkan
+summary, VA-API info, mpv version, PipeWire status and NetworkManager devices.
+
+## Notes
+
+- The ISO is UEFI-only and unsigned. Secure Boot must be disabled.
+- No persistence: the session is read-only apart from the RAM overlay.
+- The live user has passwordless sudo. Do not use this image on untrusted
+  hardware.

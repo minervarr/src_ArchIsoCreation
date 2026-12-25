@@ -1,0 +1,92 @@
+#!/bin/bash
+# Minerva live session: pick the machine layout from the kernel command line,
+# then start Sway. The boot entry sets minerva.machine=lenovo or =acer.
+set -u
+
+get_param() {
+    awk -v key="$1" '{
+        for (i = 1; i <= NF; i++) {
+            if (index($i, key "=") == 1) {
+                sub("^" key "=", "", $i)
+                print $i
+                exit
+            }
+        }
+    }' /proc/cmdline
+}
+
+machine=$(get_param minerva.machine)
+if [[ -z ${machine:-} ]]; then
+    dmi=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+    case "$dmi" in
+        *AN515-57*) machine=acer ;;
+        *14ARP10*)  machine=lenovo ;;
+        *)          machine=default ;;
+    esac
+fi
+
+conf="/etc/minerva/sway/${machine}.conf"
+if [[ ! -r $conf ]]; then
+    echo "minerva-session: no layout for '${machine}', using default" >&2
+    machine=default
+    conf=/etc/minerva/sway/default.conf
+fi
+
+renderer=$(get_param minerva.renderer)
+export WLR_RENDERER="${renderer:-vulkan}"
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_DESKTOP=sway
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export XMODIFIERS=@im=fcitx
+
+# Always keep a session log in the writable home; mirror to a serial console
+# only when the device is writable by the live user.
+session_log="$HOME/.local/state/minerva/session.log"
+mkdir -p "$HOME/.config/sway" "$HOME/.local/state/minerva"
+if [[ -w /dev/ttyS0 ]]; then
+    exec > >(tee -a "$session_log" /dev/ttyS0) 2>&1
+else
+    exec > >(tee -a "$session_log") 2>&1
+fi
+
+printf 'minerva-session: machine=%s config=%s renderer=%s\n' \
+    "$machine" "$conf" "$WLR_RENDERER" >&2
+
+ln -sfn "$conf" "$HOME/.config/sway/config"
+printf '%s\n' "$machine" >"$HOME/.local/state/minerva/machine"
+
+run_sway() {
+    sway -c "$conf"
+}
+
+try_renderer() {
+    local name=$1
+    printf 'minerva-session: starting sway with %s\n' "$name" >&2
+    export WLR_RENDERER="$name"
+    local start
+    start=$(date +%s)
+    run_sway
+    local rc=$?
+    local elapsed=$(( $(date +%s) - start ))
+    if [[ $rc -ne 0 && $elapsed -lt 5 && -z ${renderer:-} ]]; then
+        printf 'minerva-session: %s failed after %ss, trying the next renderer\n' \
+            "$name" "$elapsed" >&2
+        return 1
+    fi
+    return 0
+}
+
+if ! try_renderer "${renderer:-vulkan}"; then
+    if [[ -z ${renderer:-} ]]; then
+        export WLR_RENDERER_ALLOW_SOFTWARE=1
+        if ! try_renderer gles2; then
+            try_renderer pixman || true
+        fi
+    fi
+fi
+
+printf 'minerva-session: sway exited\n' >&2
+exit 0

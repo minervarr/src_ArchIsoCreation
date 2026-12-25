@@ -1,0 +1,11 @@
+#
+# ~/.bash_profile — Minerva live session
+#
+
+[[ -f ~/.bashrc ]] && . ~/.bashrc
+
+# Autologin lands on tty1. Start the graphical session only there, and only
+# if we are not already inside a Wayland session.
+if [[ -z ${WAYLAND_DISPLAY:-} && $(tty 2>/dev/null) == /dev/tty1 ]]; then
+    exec /usr/local/bin/minerva-session
+fi

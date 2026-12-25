@@ -1,0 +1,15 @@
+# remove from airootfs!
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Removing build-only pacman hooks...
+When = PostTransaction
+Depends = sh
+Depends = coreutils
+Depends = grep
+Exec = /bin/sh -c "rm -f -- $(grep -Frl 'remove from airootfs' /etc/pacman.d/hooks/)"

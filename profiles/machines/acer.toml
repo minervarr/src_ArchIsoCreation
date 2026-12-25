@@ -1,0 +1,18 @@
+name = "acer"
+title = "2. Acer Nitro AN515-57 (Intel + NVIDIA)"
+dmi = ["*AN515-57*"]
+sway = "sway/generated/acer.conf"
+boot_order = 20
+
+# The Acer's DP-2 is driven by the NVIDIA GPU through nouveau. HDMI-A-1 is on
+# Intel. Both Vulkan drivers are needed: Intel for VA-API/decode, NVK for the
+# NVIDIA output. The proprietary driver is deliberately not used.
+packages = [
+    "vulkan-intel",
+    "vulkan-nouveau",
+    "intel-media-driver",
+    "linux-firmware-intel",
+    "linux-firmware-nvidia",
+]
+
+kernel_params = ["minerva.machine=acer"]

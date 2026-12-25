@@ -1,0 +1,12 @@
+[Unit]
+Description=Minerva live diagnostics
+Documentation=file:///etc/minerva/README
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/minerva-selftest
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target
