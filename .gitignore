@@ -25,3 +25,8 @@ local.properties
 .gradle/
 *.apk
 *.aab
+
+# clangd-ready: compilation database links, cache and workspace config (never versioned)
+compile_commands.json
+.cache/
+.clangd
