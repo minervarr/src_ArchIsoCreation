@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ArchIsoBuilder --- essence}\author{src\_ArchIsoBuilder}\date{2026-12-26}
+\begin{document}\maketitle
+\section{What the project is for}
+Render an archiso profile (Minerva media live ISO) from a declarative TOML profile plus a set of live-system assets, check it, build the ISO, verify it and burn it to a USB disk. A big project that wants to produce such an ISO embeds this repository; it does not need a command line or a window.
+
+\section{What is inside (the essential part)}
+\begin{itemize}[nosep]
+\item \code{src/archiso\_creation/} (Python, no third-party dependency, Python 3.11+): \code{model.py} (data classes Profile/Machine), \code{profiles.py} (TOML loading, profile lookup), \code{render.py} (writes the archiso profile, \code{airootfs}, boot menus), \code{build.py} (toolchain lookup, \code{mkarchiso} execution), \code{checks.py} (doctor, validation of a rendered profile), \code{verify.py} (inspection of a built ISO), \code{usb.py} (list and burn disks), \code{util.py}.
+\item \code{profiles/} (\code{videos.toml}, \code{machines/*.toml}): the data that defines what an ISO contains. Without it the core renders nothing.
+\item \code{assets/live/}: the files copied verbatim into the live system (configs, hooks, the \code{minerva-*} helper scripts that run INSIDE the ISO). They are payload data, not development scripts, so they stay.
+\item \code{LICENSE}, this file.
+\end{itemize}
+
+\section{What is deliberately outside, and why}
+\begin{itemize}[nosep]
+\item The command line (\code{iso.py}, \code{cli.py}), the GTK front end (\code{iso-gui.py}, \code{gui.py}, \code{guimodel.py}) and \code{pyproject.toml} (console-script packaging): developer front ends and packaging; moved to \code{test\_ArchIsoBuilder/tools} and \code{test\_ArchIsoBuilder/packaging}. They only drive the core.
+\item Tests, manual, README, agent notes: \code{test\_} and \code{doc\_}.
+\item \code{build/}, \code{out/}, caches, \code{\_\_pycache\_\_}: build output, ignored.
+\end{itemize}
+
+\section{External requirements of the core}
+An archiso toolchain (\code{/usr/share/archiso} or a root passed explicitly), the profile's \code{source} folder (the \code{14ARP10} desktop configuration, or \code{\$MINERVA\_SOURCE}), and the \code{badged} binary of \code{ownAurRepos}. Rendering writes the pacman package cache under \code{<src\_ArchIsoBuilder>/build/cache} (ignored by git).
+
+\section{How to embed}
+Put \code{src\_ArchIsoBuilder/src} on \code{sys.path}, \code{import archiso\_creation}; call \code{find\_profile(repo\_root, name)}, \code{load\_profile}, \code{render}, \code{validate\_rendered}, \code{build\_iso}. \code{repo\_root} is the folder that contains \code{profiles/} and \code{assets/} (this repository). See \code{test\_ArchIsoBuilder/tools/archiso\_frontends/cli.py} for the reference sequence.
+
+\section{Platform repos}
+None. This is a developer tool for Arch Linux only; there is no public application, so no \code{src\_linux\_ArchIsoBuilder}.
+
+\section{Decisions}
+\begin{itemize}[nosep]
+\item The core is separable (the front ends import it, never the other way round), so it is kept and the front ends moved. The package was split across repos: \code{archiso\_creation} (core, src) and \code{archiso\_frontends} (test).
+\item Front ends keep writing \code{build/} and \code{out/} next to the profiles (in this repo, ignored) to preserve the old behaviour.
+\item Port to C++: not done now. Proposal: the core is ordinary file rendering plus subprocess orchestration; a C++ port would be feasible but low value (it only calls \code{mkarchiso}); the TOML reader would need a bundled library. Left to the author.
+\end{itemize}
+\end{document}
